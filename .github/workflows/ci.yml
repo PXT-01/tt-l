@@ -1,0 +1,198 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: mtt
+          POSTGRES_PASSWORD: mtt
+          POSTGRES_DB: mtt
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mtt -d mtt"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://mtt:mtt@localhost:5432/mtt?schema=public
+      TEST_DATABASE_URL: postgresql://mtt:mtt@localhost:5432/mtt?schema=public
+      REDIS_URL: redis://localhost:6379
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile=false
+
+      - name: Generate Prisma client
+        working-directory: apps/api
+        run: pnpm prisma:generate
+
+      - name: Apply migrations (Postgres service)
+        working-directory: apps/api
+        run: pnpm exec prisma migrate deploy
+
+      - name: Build shared (needed for downstream typecheck/lint/test)
+        run: pnpm --filter @xuantoi/shared build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test (shared + api)
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+  e2e-smoke:
+    # Smoke Playwright trên build artifact (`vite preview`) — KHÔNG cần Postgres/Redis.
+    # Bắt regression UI khi `/auth` không render đúng input email/password (vd CSP,
+    # bundling, route, store init). Golden full path (E2E_FULL=1) vẫn skip — cần
+    # api+web+pg+redis chạy đồng thời, sẽ thêm trong PR riêng nếu cần CI mở rộng.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile=false
+
+      - name: Build shared
+        run: pnpm --filter @xuantoi/shared build
+
+      - name: Build web
+        run: pnpm --filter @xuantoi/web build
+
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('apps/web/package.json', 'pnpm-lock.yaml') }}
+
+      - name: Install Playwright browsers
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @xuantoi/web exec playwright install --with-deps chromium
+
+      - name: Install Playwright deps (cached browsers)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @xuantoi/web exec playwright install-deps chromium
+
+      - name: Run e2e smoke
+        run: pnpm --filter @xuantoi/web exec playwright test --project=chromium
+
+      - name: Upload Playwright artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-report
+          path: |
+            apps/web/test-results/
+            apps/web/playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  verify-deploy:
+    # Phase 17.1 — Deploy Verify Gate. Smoke production-readiness:
+    # migrate → boot API (NODE_ENV=production, env schema strict) →
+    # healthz/readyz/version → bootstrap admin idempotent (run twice).
+    # Tách job riêng (KHÔNG piggy-back vào `build`) vì cần boot API
+    # listening port + dummy strong env production.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: mtt
+          POSTGRES_PASSWORD: mtt
+          POSTGRES_DB: mtt
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mtt -d mtt"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://mtt:mtt@localhost:5432/mtt?schema=public
+      REDIS_URL: redis://localhost:6379
+      # Dummy strong env — script verify-deploy override mọi env critical
+      # bằng giá trị verify-deploy-* (≥ 32 ký tự, không placeholder) khi
+      # spawn API. Không expose secret thật ở CI.
+      PORT: "3100"
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile=false
+
+      - name: Generate Prisma client
+        working-directory: apps/api
+        run: pnpm prisma:generate
+
+      - name: Build shared (verify:deploy spawn API qua dist)
+        run: pnpm --filter @xuantoi/shared build
+
+      - name: Build API
+        run: pnpm --filter @xuantoi/api build
+
+      - name: verify:deploy (migrate → boot → healthz/readyz/version → bootstrap idempotent)
+        run: pnpm verify:deploy

@@ -1,0 +1,109 @@
+{
+  "name": "@xuantoi/shared",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./realms": {
+      "types": "./dist/realms.d.ts",
+      "import": "./dist/realms.js",
+      "require": "./dist/realms.cjs"
+    },
+    "./proverbs": {
+      "types": "./dist/proverbs.d.ts",
+      "import": "./dist/proverbs.js",
+      "require": "./dist/proverbs.cjs"
+    },
+    "./enums": {
+      "types": "./dist/enums.d.ts",
+      "import": "./dist/enums.js",
+      "require": "./dist/enums.cjs"
+    },
+    "./ws-events": {
+      "types": "./dist/ws-events.d.ts",
+      "import": "./dist/ws-events.js",
+      "require": "./dist/ws-events.cjs"
+    },
+    "./api-contracts": {
+      "types": "./dist/api-contracts.d.ts",
+      "import": "./dist/api-contracts.js",
+      "require": "./dist/api-contracts.cjs"
+    },
+    "./combat": {
+      "types": "./dist/combat.d.ts",
+      "import": "./dist/combat.js",
+      "require": "./dist/combat.cjs"
+    },
+    "./items": {
+      "types": "./dist/items.d.ts",
+      "import": "./dist/items.js",
+      "require": "./dist/items.cjs"
+    },
+    "./body-cultivation": {
+      "types": "./dist/body-cultivation.d.ts",
+      "import": "./dist/body-cultivation.js",
+      "require": "./dist/body-cultivation.cjs"
+    },
+    "./missions": {
+      "types": "./dist/missions.d.ts",
+      "import": "./dist/missions.js",
+      "require": "./dist/missions.cjs"
+    },
+    "./topup": {
+      "types": "./dist/topup.d.ts",
+      "import": "./dist/topup.js",
+      "require": "./dist/topup.cjs"
+    },
+    "./boss": {
+      "types": "./dist/boss.d.ts",
+      "import": "./dist/boss.js",
+      "require": "./dist/boss.cjs"
+    },
+    "./map-regions": {
+      "types": "./dist/map-regions.d.ts",
+      "import": "./dist/map-regions.js",
+      "require": "./dist/map-regions.cjs"
+    },
+    "./balance-dials": {
+      "types": "./dist/balance-dials.d.ts",
+      "import": "./dist/balance-dials.js",
+      "require": "./dist/balance-dials.cjs"
+    },
+    "./elemental": {
+      "types": "./dist/elemental.d.ts",
+      "import": "./dist/elemental.js",
+      "require": "./dist/elemental.cjs"
+    },
+    "./notification": {
+      "types": "./dist/notification.d.ts",
+      "import": "./dist/notification.js",
+      "require": "./dist/notification.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "echo \"(shared) lint skipped\"",
+    "test": "vitest run",
+    "test:balance": "vitest run balance"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.0",
+    "typescript": "^5.5.4",
+    "vitest": "^2.1.9"
+  }
+}

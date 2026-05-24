@@ -1,0 +1,1059 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ───────────────────────────────────────────────────────────────────
+ * Cửu Thiên Mộng — global skin layer (dark cổ phong).
+ *
+ * Mọi class `.xt-*` ở đây đều được tham chiếu bởi component cũ —
+ * GIỮ NGUYÊN tên class, chỉ đổi visual. Component không cần thay đổi
+ * để nhận theme mới.
+ * ─────────────────────────────────────────────────────────────────── */
+
+html,
+body,
+#app {
+  min-height: 100vh;
+}
+
+html {
+  background-color: var(--xt-ink-deep);
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+}
+
+body {
+  background: var(--xt-bg-primary);
+  color: var(--xt-text-primary);
+  font-family: var(--xt-font-body);
+}
+
+.xt-night-body {
+  background:
+    radial-gradient(circle at 12% -10%, rgba(125, 168, 200, 0.16), transparent 36%),
+    radial-gradient(circle at 92% 10%, rgba(242, 215, 137, 0.12), transparent 42%),
+    radial-gradient(circle at 50% 120%, rgba(208, 79, 79, 0.16), transparent 48%),
+    linear-gradient(180deg, #0a0d12 0%, #131922 50%, #0e1318 100%);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--xt-font-display);
+}
+
+/* ── Ambient backdrop (per-route scene). The wrapper class is applied
+ *    to <body> via JS (composables/useSceneTheme.ts) for full-bleed art. */
+.xt-scene {
+  position: relative;
+  isolation: isolate;
+}
+.xt-scene::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: var(--xt-scene-image, none);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: var(--xt-scene-opacity, 0.85);
+  transition: opacity var(--xt-motion-slow, 360ms) ease;
+}
+.xt-scene::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 0%, transparent 30%, rgba(8, 9, 11, 0.55) 90%),
+    linear-gradient(180deg, rgba(8, 9, 11, 0) 60%, rgba(8, 9, 11, 0.78) 100%);
+}
+
+body[data-scene='home'],
+body[data-scene='dashboard'] {
+  --xt-scene-image: url('/textures/scene-mountains.svg');
+  --xt-scene-opacity: 0.78;
+}
+body[data-scene='cultivation'] {
+  --xt-scene-image: url('/textures/scene-cultivation.svg');
+  --xt-scene-opacity: 0.7;
+}
+body[data-scene='boss'],
+body[data-scene='combat'],
+body[data-scene='tribulation'],
+body[data-scene='pvp'] {
+  --xt-scene-image: url('/textures/scene-boss.svg');
+  --xt-scene-opacity: 0.82;
+}
+body[data-scene='secret'],
+body[data-scene='dungeon'],
+body[data-scene='roguelike'] {
+  --xt-scene-image: url('/textures/scene-secret.svg');
+  --xt-scene-opacity: 0.76;
+}
+body[data-scene='sect'],
+body[data-scene='social'] {
+  --xt-scene-image: url('/textures/scene-sect.svg');
+  --xt-scene-opacity: 0.72;
+}
+body[data-scene='market'],
+body[data-scene='shop'],
+body[data-scene='inventory'] {
+  --xt-scene-image: url('/textures/scene-market.svg');
+  --xt-scene-opacity: 0.72;
+}
+
+/* ── Custom cursor (Cửu Thiên Mộng Phase 2 + Phase 3 day variant). ──── */
+html[data-theme='night'] body {
+  cursor: url('/cursor/xt-cursor-default.svg') 4 4, auto;
+}
+html[data-theme='night'] a,
+html[data-theme='night'] button,
+html[data-theme='night'] [role='button'],
+html[data-theme='night'] input[type='submit'],
+html[data-theme='night'] input[type='button'],
+html[data-theme='night'] label,
+html[data-theme='night'] .xt-clickable {
+  cursor: url('/cursor/xt-cursor-pointer.svg') 16 16, pointer;
+}
+html[data-theme='night'] :disabled,
+html[data-theme='night'] [aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+html[data-theme='day'] body {
+  cursor: url('/cursor/xt-cursor-default-day.svg') 4 4, auto;
+}
+html[data-theme='day'] a,
+html[data-theme='day'] button,
+html[data-theme='day'] [role='button'],
+html[data-theme='day'] input[type='submit'],
+html[data-theme='day'] input[type='button'],
+html[data-theme='day'] label,
+html[data-theme='day'] .xt-clickable {
+  cursor: url('/cursor/xt-cursor-pointer-day.svg') 16 16, pointer;
+}
+html[data-theme='day'] :disabled,
+html[data-theme='day'] [aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  /* Touch devices — disable custom cursor (irrelevant). */
+  html[data-theme='night'] body,
+  html[data-theme='night'] a,
+  html[data-theme='night'] button,
+  html[data-theme='night'] [role='button'],
+  html[data-theme='day'] body,
+  html[data-theme='day'] a,
+  html[data-theme='day'] button,
+  html[data-theme='day'] [role='button'] {
+    cursor: auto;
+  }
+}
+
+/* ── Parallax background (Cửu Thiên Mộng Phase 2). ──────────────────── */
+.xt-parallax {
+  --xt-parallax-far-hue: 200deg;
+  --xt-parallax-mid-hue: 0deg;
+  --xt-parallax-near-hue: 0deg;
+}
+.xt-parallax-layer {
+  position: absolute;
+  inset: -20% -10% -10% -10%;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  pointer-events: none;
+  will-change: transform;
+}
+.xt-parallax-layer--far {
+  background-image: url('/textures/parallax-clouds.svg');
+  background-size: 2400px 600px;
+  opacity: 0.55;
+  filter: blur(2px) hue-rotate(var(--xt-parallax-far-hue));
+  animation: xt-parallax-drift-slow 90s linear infinite;
+}
+.xt-parallax-layer--mid {
+  background-image: url('/textures/parallax-clouds.svg');
+  background-size: 1800px 480px;
+  background-position: 0 22%;
+  opacity: 0.4;
+  filter: blur(1px) hue-rotate(var(--xt-parallax-mid-hue));
+  animation: xt-parallax-drift-medium 60s linear infinite;
+}
+.xt-parallax-layer--near {
+  inset: auto 0 0 0;
+  height: 36%;
+  background-image: url('/textures/parallax-mountains.svg');
+  background-size: 1800px 100%;
+  background-position: center bottom;
+  opacity: 0.7;
+  filter: hue-rotate(var(--xt-parallax-near-hue));
+  animation: xt-parallax-drift-near 120s linear infinite;
+}
+.xt-parallax[data-animate='off'] .xt-parallax-layer {
+  animation: none;
+}
+.xt-parallax[data-tone='cultivation'] {
+  --xt-parallax-far-hue: 140deg;
+  --xt-parallax-mid-hue: 120deg;
+}
+.xt-parallax[data-tone='boss'] {
+  --xt-parallax-far-hue: -20deg;
+  --xt-parallax-mid-hue: -10deg;
+  --xt-parallax-near-hue: -15deg;
+}
+.xt-parallax[data-tone='secret'] {
+  --xt-parallax-far-hue: 260deg;
+  --xt-parallax-mid-hue: 240deg;
+  --xt-parallax-near-hue: 220deg;
+}
+.xt-parallax[data-tone='sect'] {
+  --xt-parallax-far-hue: 20deg;
+  --xt-parallax-mid-hue: 10deg;
+}
+.xt-parallax[data-tone='market'] {
+  --xt-parallax-far-hue: 40deg;
+  --xt-parallax-mid-hue: 30deg;
+  --xt-parallax-near-hue: 20deg;
+}
+@keyframes xt-parallax-drift-slow {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-1200px, 0, 0); }
+}
+@keyframes xt-parallax-drift-medium {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-900px, 0, 0); }
+}
+@keyframes xt-parallax-drift-near {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-900px, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xt-parallax-layer { animation: none !important; }
+}
+
+/* ── Page-level gradient wrappers (UI-1.x compatibility). ───────────── */
+.xt-bg-celestial,
+.xt-page-gradient {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(95, 227, 198, 0.1), transparent 30rem),
+    radial-gradient(circle at 88% 12%, rgba(242, 215, 137, 0.1), transparent 32rem),
+    linear-gradient(180deg, #0e1318 0%, #131922 40%, #1a2028 100%);
+}
+
+/* ── Surfaces ──────────────────────────────────────────────────────── */
+.xt-surface-jade {
+  background: rgba(27, 59, 52, 0.65);
+  backdrop-filter: blur(8px);
+}
+.xt-surface-paper {
+  background:
+    linear-gradient(180deg, rgba(58, 50, 32, 0.92), rgba(42, 36, 24, 0.92)),
+    url('/textures/rice-paper.svg');
+  background-size: cover, 380px 380px;
+  background-blend-mode: multiply;
+  color: var(--xt-scroll-paper);
+}
+
+.xt-border-jade {
+  border-color: var(--xt-border-jade);
+}
+.xt-border-gold {
+  border-color: var(--xt-border-gold);
+}
+.xt-border-seal {
+  border-color: var(--xt-border-seal);
+}
+
+.xt-text-primary {
+  color: var(--xt-text-primary);
+}
+.xt-text-muted {
+  color: var(--xt-text-muted);
+}
+
+.xt-glow-jade {
+  box-shadow: var(--xt-shadow-jade-glow);
+}
+.xt-glow-gold {
+  box-shadow: var(--xt-shadow-gold-glow);
+}
+.xt-glow-seal {
+  box-shadow: var(--xt-shadow-seal);
+}
+
+/* ── Card "thẻ ngọc" — clip-path vát góc + viền đôi triện ─────────── */
+.xt-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, rgba(36, 46, 58, 0.88), rgba(20, 28, 38, 0.92)),
+    radial-gradient(circle at 18% 0%, rgba(95, 227, 198, 0.12), transparent 38%),
+    radial-gradient(circle at 92% 92%, rgba(242, 215, 137, 0.1), transparent 40%);
+  border: 1px solid var(--xt-border-jade);
+  border-radius: var(--xt-radius-lg);
+  box-shadow:
+    0 18px 38px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(242, 215, 137, 0.08),
+    inset 0 0 28px rgba(0, 0, 0, 0.35);
+  color: var(--xt-text-primary);
+}
+.xt-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: url('/textures/rice-paper.svg');
+  background-size: 320px 320px;
+  background-blend-mode: soft-light;
+  opacity: 0.05;
+  z-index: 0;
+}
+.xt-card::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  border: 1px solid rgba(242, 215, 137, 0.12);
+  border-radius: calc(var(--xt-radius-lg) - 6px);
+  z-index: 1;
+}
+.xt-card > * {
+  position: relative;
+  z-index: 2;
+}
+.xt-card--elevated {
+  transition:
+    transform var(--xt-motion-base, 220ms) ease,
+    border-color var(--xt-motion-base, 220ms) ease,
+    box-shadow var(--xt-motion-base, 220ms) ease;
+}
+.xt-card--elevated:hover {
+  transform: translateY(-2px);
+  border-color: rgba(95, 227, 198, 0.48);
+  box-shadow:
+    0 22px 42px rgba(0, 0, 0, 0.6),
+    var(--xt-shadow-jade-glow),
+    inset 0 0 0 1px rgba(242, 215, 137, 0.16);
+}
+.xt-card--jade {
+  border-color: rgba(95, 227, 198, 0.34);
+  box-shadow:
+    0 18px 38px rgba(0, 0, 0, 0.55),
+    var(--xt-shadow-jade-glow),
+    inset 0 0 0 1px rgba(95, 227, 198, 0.08);
+}
+.xt-card--cyan {
+  border-color: rgba(185, 214, 232, 0.32);
+  box-shadow:
+    0 18px 38px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(185, 214, 232, 0.16),
+    inset 0 0 0 1px rgba(185, 214, 232, 0.08);
+}
+.xt-card--violet {
+  border-color: rgba(169, 159, 212, 0.32);
+  box-shadow:
+    0 18px 38px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(169, 159, 212, 0.16),
+    inset 0 0 0 1px rgba(169, 159, 212, 0.08);
+}
+.xt-card--gold {
+  border-color: rgba(242, 215, 137, 0.4);
+  background:
+    linear-gradient(135deg, rgba(58, 46, 24, 0.88), rgba(28, 22, 12, 0.92)),
+    radial-gradient(circle at 80% 10%, rgba(242, 215, 137, 0.18), transparent 38%);
+  box-shadow:
+    0 18px 38px rgba(0, 0, 0, 0.55),
+    var(--xt-shadow-gold-glow),
+    inset 0 0 0 1px rgba(242, 215, 137, 0.18);
+}
+.xt-card--danger {
+  border-color: rgba(208, 79, 79, 0.4);
+  background:
+    linear-gradient(135deg, rgba(58, 22, 22, 0.88), rgba(28, 12, 12, 0.92)),
+    radial-gradient(circle at 50% 0%, rgba(208, 79, 79, 0.18), transparent 38%);
+  box-shadow:
+    0 18px 38px rgba(0, 0, 0, 0.55),
+    var(--xt-shadow-seal),
+    inset 0 0 0 1px rgba(208, 79, 79, 0.16);
+  color: var(--xt-text-primary);
+}
+
+/* "Thẻ trúc" — bamboo strip variant, used for inventory item slots. */
+.xt-card--bamboo {
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(58, 46, 24, 0.96) 0px,
+      rgba(58, 46, 24, 0.96) 38px,
+      rgba(72, 58, 32, 0.96) 38px,
+      rgba(72, 58, 32, 0.96) 40px
+    );
+  border: 1px solid rgba(242, 215, 137, 0.32);
+  box-shadow:
+    inset 0 0 18px rgba(0, 0, 0, 0.45),
+    0 8px 18px rgba(0, 0, 0, 0.5);
+}
+.xt-card--bamboo::before,
+.xt-card--bamboo::after {
+  display: none;
+}
+
+/* ── Buttons "ngọc ấn" — jade gradient + gold rim + soft inner glow ── */
+.xt-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  border-radius: var(--xt-radius-md);
+  padding: 0.55rem 1.05rem;
+  font-family: var(--xt-font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+  transition:
+    transform var(--xt-motion-fast, 140ms) ease,
+    background var(--xt-motion-fast, 140ms) ease,
+    border-color var(--xt-motion-fast, 140ms) ease,
+    box-shadow var(--xt-motion-fast, 140ms) ease;
+}
+.xt-button:hover {
+  transform: translateY(-1px);
+}
+.xt-button:active {
+  transform: translateY(0);
+}
+.xt-button:focus-visible {
+  outline: 2px solid rgba(95, 227, 198, 0.85);
+  outline-offset: 2px;
+}
+.xt-button--primary {
+  border: 1px solid rgba(95, 227, 198, 0.6);
+  background:
+    linear-gradient(180deg, rgba(95, 227, 198, 0.92) 0%, rgba(61, 169, 143, 0.85) 100%);
+  color: #0a1f1a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 224, 0.4),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.2),
+    0 6px 14px rgba(0, 0, 0, 0.4),
+    var(--xt-shadow-jade-glow);
+}
+.xt-button--primary:hover {
+  border-color: rgba(95, 227, 198, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 224, 0.55),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.2),
+    0 8px 18px rgba(0, 0, 0, 0.45),
+    0 0 34px rgba(95, 227, 198, 0.45);
+}
+.xt-button--secondary {
+  border: 1px solid rgba(242, 215, 137, 0.55);
+  background:
+    linear-gradient(180deg, rgba(242, 215, 137, 0.95) 0%, rgba(201, 164, 90, 0.88) 100%);
+  color: #2a1a05;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 224, 0.55),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+    0 6px 14px rgba(0, 0, 0, 0.42),
+    var(--xt-shadow-gold-glow);
+}
+.xt-button--secondary:hover {
+  border-color: rgba(242, 215, 137, 0.85);
+}
+.xt-button--ghost {
+  border: 1px solid rgba(95, 227, 198, 0.32);
+  background: rgba(20, 28, 38, 0.55);
+  color: var(--xt-jade-bright);
+  backdrop-filter: blur(6px);
+}
+.xt-button--ghost:hover {
+  border-color: rgba(95, 227, 198, 0.6);
+  background: rgba(28, 40, 52, 0.75);
+}
+.xt-button--seal {
+  border: 1px solid rgba(208, 79, 79, 0.6);
+  background:
+    linear-gradient(180deg, rgba(208, 79, 79, 0.94) 0%, rgba(136, 42, 42, 0.9) 100%);
+  color: #fff6e0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 224, 0.32),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22),
+    0 6px 14px rgba(0, 0, 0, 0.5),
+    var(--xt-shadow-seal);
+}
+.xt-button--seal:hover {
+  border-color: rgba(208, 79, 79, 0.9);
+}
+
+/* ── Resource chips — ngọc bài ──────────────────────────────────────── */
+.resource-chip--jade {
+  border-color: rgba(95, 227, 198, 0.4);
+  background: rgba(27, 59, 52, 0.5);
+  color: var(--xt-jade-bright);
+}
+.resource-chip--cyan {
+  border-color: rgba(185, 214, 232, 0.36);
+  background: rgba(31, 51, 68, 0.5);
+  color: var(--xt-mist-bright);
+}
+.resource-chip--violet {
+  border-color: rgba(169, 159, 212, 0.36);
+  background: rgba(42, 37, 64, 0.5);
+  color: var(--xt-smoke-bright);
+}
+.resource-chip--gold {
+  border-color: rgba(242, 215, 137, 0.4);
+  background: rgba(74, 59, 24, 0.5);
+  color: var(--xt-gold-bright);
+}
+
+/* ── Rune circle — full-bleed decorative seal behind hero cards ────── */
+.xt-rune-circle {
+  position: absolute;
+  right: -5rem;
+  top: -5rem;
+  width: 18rem;
+  height: 18rem;
+  border: 1px solid rgba(95, 227, 198, 0.2);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 0 60px rgba(95, 227, 198, 0.18),
+    0 0 80px rgba(242, 215, 137, 0.14);
+  pointer-events: none;
+}
+.xt-rune-circle::before,
+.xt-rune-circle::after {
+  content: '';
+  position: absolute;
+  inset: 2rem;
+  border-radius: inherit;
+  border: 1px dashed rgba(242, 215, 137, 0.3);
+}
+.xt-rune-circle::after {
+  inset: 4.5rem;
+  border-color: rgba(95, 227, 198, 0.24);
+}
+
+/* ── Stamps / seals — small red square with chữ Hán ─────────────────── */
+.xt-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-family: var(--xt-font-decorative);
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: #fff6e0;
+  background: linear-gradient(135deg, #d04f4f 0%, #882a2a 100%);
+  border: 1px solid rgba(255, 246, 224, 0.32);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 6px rgba(0, 0, 0, 0.4),
+    0 4px 10px rgba(0, 0, 0, 0.5),
+    var(--xt-shadow-seal);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+  letter-spacing: 0;
+}
+.xt-seal--gold {
+  background: linear-gradient(135deg, #f2d789 0%, #8c6f30 100%);
+  color: #2a1a05;
+}
+.xt-seal--sm {
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.85rem;
+}
+.xt-seal--lg {
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.5rem;
+}
+
+/* ── Typography helpers ─────────────────────────────────────────────── */
+.xt-heading-co {
+  font-family: var(--xt-font-display);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--xt-scroll-paper-bright);
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.45),
+    0 0 22px rgba(242, 215, 137, 0.18);
+}
+.xt-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--xt-font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--xt-gold-bright);
+}
+.xt-eyebrow::before,
+.xt-eyebrow::after {
+  content: '';
+  width: 16px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--xt-gold-bright), transparent);
+}
+
+.xt-divider-cloud {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(242, 215, 137, 0.3) 18%,
+    rgba(242, 215, 137, 0.5) 50%,
+    rgba(242, 215, 137, 0.3) 82%,
+    transparent 100%
+  );
+}
+.xt-divider-cloud::before {
+  content: '❋';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--xt-bg-primary);
+  padding: 0 0.6rem;
+  color: var(--xt-gold-bright);
+  font-size: 0.75rem;
+}
+
+/* ── Typography v2 utility classes (Phase 5) ─────────────────────────
+ * Helpers map 1:1 với tokens `--xt-text-*`. Component nội bộ có thể
+ * dùng class hoặc `var()` trực tiếp — class chỉ để xài nhanh trong
+ * view markup mà không phải nhớ leading + tracking. */
+.xt-text-hero {
+  font-family: var(--xt-font-display);
+  font-size: var(--xt-text-hero);
+  line-height: var(--xt-text-hero-leading);
+  letter-spacing: var(--xt-text-hero-tracking);
+  font-weight: 700;
+}
+.xt-text-h1 {
+  font-family: var(--xt-font-display);
+  font-size: var(--xt-text-h1);
+  line-height: var(--xt-text-h1-leading);
+  letter-spacing: var(--xt-text-h1-tracking);
+  font-weight: 600;
+}
+.xt-text-h2 {
+  font-family: var(--xt-font-display);
+  font-size: var(--xt-text-h2);
+  line-height: var(--xt-text-h2-leading);
+  letter-spacing: var(--xt-text-h2-tracking);
+  font-weight: 600;
+}
+.xt-text-h3 {
+  font-family: var(--xt-font-display);
+  font-size: var(--xt-text-h3);
+  line-height: var(--xt-text-h3-leading);
+  letter-spacing: var(--xt-text-h3-tracking);
+  font-weight: 600;
+}
+.xt-text-body {
+  font-family: var(--xt-font-body);
+  font-size: var(--xt-text-body);
+  line-height: var(--xt-text-body-leading);
+  letter-spacing: var(--xt-text-body-tracking);
+}
+.xt-text-small {
+  font-family: var(--xt-font-body);
+  font-size: var(--xt-text-small);
+  line-height: var(--xt-text-small-leading);
+}
+.xt-text-caption {
+  font-family: var(--xt-font-body);
+  font-size: var(--xt-text-caption);
+  line-height: var(--xt-text-caption-leading);
+  letter-spacing: var(--xt-text-caption-tracking);
+  text-transform: uppercase;
+  color: var(--xt-text-muted);
+}
+.xt-text-eyebrow {
+  font-family: var(--xt-font-display);
+  font-size: var(--xt-text-eyebrow);
+  line-height: var(--xt-text-eyebrow-leading);
+  letter-spacing: var(--xt-text-eyebrow-tracking);
+  text-transform: uppercase;
+  color: var(--xt-text-jade);
+}
+.xt-text-stat {
+  font-family: var(--xt-font-mono);
+  font-size: var(--xt-text-stat);
+  line-height: var(--xt-text-stat-leading);
+  letter-spacing: var(--xt-text-stat-tracking);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.xt-text-stat-sm {
+  font-family: var(--xt-font-mono);
+  font-size: var(--xt-text-stat-sm);
+  line-height: var(--xt-text-stat-sm-leading);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.xt-text-watermark {
+  font-family: var(--xt-font-display);
+  font-size: var(--xt-text-watermark);
+  line-height: var(--xt-text-watermark-leading);
+  letter-spacing: var(--xt-text-watermark-tracking);
+  font-weight: 300;
+  color: var(--xt-text-muted);
+  opacity: 0.18;
+}
+
+/* ── Scrollbars in cổ phong tone ────────────────────────────────────── */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: rgba(20, 28, 38, 0.4);
+}
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--xt-gold), var(--xt-gold-deep));
+  border-radius: 6px;
+  border: 2px solid rgba(20, 28, 38, 0.6);
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--xt-gold-bright), var(--xt-gold));
+}
+
+/* ── Silk transition (Cửu Thiên Mộng Phase 3 module B). ─────────────── */
+/*
+ * Lụa cuộn từ trái → phải khi enter, từ phải → trái khi leave. Dùng
+ * clip-path inset() để khỏi reflow hệ con. Tôn trọng prefers-reduced-motion
+ * + .xt-silk-disabled (set ở <html> để bypass tạm thời).
+ */
+.xt-silk-enter-active,
+.xt-silk-leave-active {
+  transition:
+    clip-path 0.72s cubic-bezier(0.32, 0.72, 0.24, 1),
+    opacity 0.6s ease-out;
+  will-change: clip-path, opacity;
+}
+.xt-silk-enter-from {
+  clip-path: inset(0 100% 0 0);
+  opacity: 0;
+}
+.xt-silk-enter-to {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+}
+.xt-silk-leave-from {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+}
+.xt-silk-leave-to {
+  clip-path: inset(0 0 0 100%);
+  opacity: 0;
+}
+
+/* ── Reduced motion fallback (re-affirm) ────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .xt-card--elevated:hover,
+  .xt-button:hover,
+  .xt-button:active {
+    transform: none;
+  }
+  .xt-silk-enter-active,
+  .xt-silk-leave-active {
+    transition: opacity 0.18s ease-out;
+  }
+  .xt-silk-enter-from,
+  .xt-silk-leave-to {
+    clip-path: none;
+    opacity: 0;
+  }
+  .xt-silk-enter-to,
+  .xt-silk-leave-from {
+    clip-path: none;
+    opacity: 1;
+  }
+}
+html.xt-silk-disabled .xt-silk-enter-active,
+html.xt-silk-disabled .xt-silk-leave-active {
+  transition: none;
+}
+html.xt-silk-disabled .xt-silk-enter-from,
+html.xt-silk-disabled .xt-silk-leave-to {
+  clip-path: none;
+  opacity: 1;
+}
+
+/* ── List stagger (Cửu Thiên Mộng Phase 6). ─────────────────────────── */
+/*
+ * Cho TransitionGroup `xt-list-item` — fade-in + slight Y translate +
+ * stagger delay theo CSS var `--xt-list-index` (set inline ở từng row).
+ * Tôn trọng prefers-reduced-motion + html[data-motion="off"] (collapse).
+ */
+.xt-list-item-enter-active,
+.xt-list-item-appear-active {
+  transition:
+    opacity 0.42s var(--xt-ease-out, cubic-bezier(0.22, 0.61, 0.36, 1)),
+    transform 0.42s var(--xt-ease-out, cubic-bezier(0.22, 0.61, 0.36, 1));
+  transition-delay: calc(var(--xt-list-index, 0) * 40ms);
+  will-change: opacity, transform;
+}
+.xt-list-item-enter-from,
+.xt-list-item-appear-from {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+}
+.xt-list-item-enter-to,
+.xt-list-item-appear-to {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.xt-list-item-leave-active {
+  transition:
+    opacity 0.22s ease-out,
+    transform 0.22s ease-out;
+}
+.xt-list-item-leave-from {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.xt-list-item-leave-to {
+  opacity: 0;
+  transform: translate3d(0, -4px, 0);
+}
+.xt-list-item-move {
+  transition: transform 0.32s var(--xt-ease-soft, cubic-bezier(0.32, 0.72, 0.24, 1));
+}
+@media (prefers-reduced-motion: reduce) {
+  .xt-list-item-enter-active,
+  .xt-list-item-appear-active,
+  .xt-list-item-leave-active,
+  .xt-list-item-move {
+    transition: opacity 0.12s ease-out;
+    transition-delay: 0ms;
+  }
+  .xt-list-item-enter-from,
+  .xt-list-item-appear-from,
+  .xt-list-item-leave-to {
+    transform: none;
+  }
+}
+html[data-motion='off'] .xt-list-item-enter-active,
+html[data-motion='off'] .xt-list-item-appear-active,
+html[data-motion='off'] .xt-list-item-leave-active,
+html[data-motion='off'] .xt-list-item-move {
+  transition: none;
+  transition-delay: 0ms;
+}
+html[data-motion='off'] .xt-list-item-enter-from,
+html[data-motion='off'] .xt-list-item-appear-from {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Hover-lift utility (Cửu Thiên Mộng Phase 6). ───────────────────── */
+/*
+ * Tiêu chuẩn hoá cảm giác "ngẩng lên" cho mọi card / row interactive.
+ * Áp dụng song song với `.xt-card--elevated` đã có; class này dùng cho
+ * những trường hợp KHÔNG dùng XianxiaCard (ví dụ ul > li, button row).
+ *
+ * Mobile (pointer: coarse) tự disable lift để tránh sticky-hover.
+ */
+.xt-hover-lift {
+  transition:
+    transform var(--xt-motion-base, 220ms) var(--xt-ease-soft, ease),
+    box-shadow var(--xt-motion-base, 220ms) var(--xt-ease-soft, ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .xt-hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--xt-shadow-depth-2, 0 8px 18px rgba(0, 0, 0, 0.42));
+  }
+  .xt-hover-lift:focus-visible {
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xt-hover-lift,
+  .xt-hover-lift:hover {
+    transition: none;
+    transform: none;
+  }
+}
+html[data-motion='off'] .xt-hover-lift,
+html[data-motion='off'] .xt-hover-lift:hover {
+  transition: none;
+  transform: none;
+}
+
+/* ── Sect-color accent theming (Cửu Thiên Mộng Phase 8). ────────────── */
+/*
+ * Cho phép tint nhẹ theo màu tông môn của user. Caller chỉ cần set
+ * `--xt-accent-sect` inline trên một wrapper bằng style binding
+ * (`:style="{ '--xt-accent-sect': sectColor }"`) — không thay đổi
+ * store shape, không tint background lớn.
+ *
+ * Helper class `xt-sect-tinted` áp 3 hiệu ứng kín đáo:
+ *   - viền dưới gradient theo sect color
+ *   - glow ring nhẹ trên focus / hover
+ *   - badge sigil tint theo accent
+ *
+ * Mặc định `--xt-accent-sect` lùi về gold (giữ visual nhất quán nếu
+ * user chưa thuộc tông môn).
+ */
+.xt-sect-tinted {
+  --xt-sect-tint-color: var(--xt-accent-sect, var(--xt-gold-bright, #f5e3a1));
+  position: relative;
+  border-color: color-mix(in srgb, var(--xt-sect-tint-color) 38%, transparent);
+  transition:
+    box-shadow var(--xt-motion-base, 220ms) var(--xt-ease-out, ease),
+    border-color var(--xt-motion-base, 220ms) var(--xt-ease-out, ease);
+}
+.xt-sect-tinted::after {
+  content: '';
+  position: absolute;
+  inset: auto 12px 0 12px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--xt-sect-tint-color) 50%,
+    transparent 100%
+  );
+  opacity: 0.45;
+  pointer-events: none;
+}
+.xt-sect-tinted:hover,
+.xt-sect-tinted:focus-within {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--xt-sect-tint-color) 28%, transparent),
+    0 0 16px color-mix(in srgb, var(--xt-sect-tint-color) 22%, transparent);
+}
+.xt-sect-badge {
+  --xt-sect-tint-color: var(--xt-accent-sect, var(--xt-gold-bright, #f5e3a1));
+  color: var(--xt-sect-tint-color);
+  border-color: color-mix(in srgb, var(--xt-sect-tint-color) 45%, transparent);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--xt-sect-tint-color) 35%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .xt-sect-tinted {
+    transition: none;
+  }
+}
+
+/* ── Typography utility scale (Cửu Thiên Mộng Phase 9). ─────────────── */
+/*
+ * Scale primitives bind vào token typography từ design/tokens.css.
+ * Mục tiêu: thay thế class rải rác `text-2xl font-bold tracking-widest`
+ * bằng helper class có line-height + tracking + font-family chuẩn,
+ * không yêu cầu Tailwind config riêng.
+ */
+.xt-display-xl {
+  font-family: var(--xt-font-display, serif);
+  font-size: var(--xt-text-hero, clamp(32px, 6vw, 48px));
+  line-height: var(--xt-text-hero-leading, 1.05);
+  letter-spacing: var(--xt-text-hero-tracking, 0.02em);
+  font-weight: 600;
+}
+.xt-display-lg {
+  font-family: var(--xt-font-display, serif);
+  font-size: var(--xt-text-h1, clamp(22px, 3.6vw, 32px));
+  line-height: var(--xt-text-h1-leading, 1.18);
+  letter-spacing: var(--xt-text-h1-tracking, 0);
+  font-weight: 600;
+}
+.xt-display-md {
+  font-family: var(--xt-font-display, serif);
+  font-size: var(--xt-text-h2, clamp(18px, 2.6vw, 22px));
+  line-height: var(--xt-text-h2-leading, 1.22);
+  letter-spacing: var(--xt-text-h2-tracking, 0);
+  font-weight: 600;
+}
+.xt-display-sm {
+  font-family: var(--xt-font-display, serif);
+  font-size: var(--xt-text-h3, 16px);
+  line-height: var(--xt-text-h3-leading, 1.3);
+  letter-spacing: var(--xt-text-h3-tracking, 0.01em);
+  font-weight: 600;
+}
+.xt-body {
+  font-family: var(--xt-font-body, system-ui, sans-serif);
+  font-size: var(--xt-text-body, 14px);
+  line-height: var(--xt-text-body-leading, 1.45);
+  letter-spacing: var(--xt-text-body-tracking, 0);
+}
+.xt-body-sm {
+  font-family: var(--xt-font-body, system-ui, sans-serif);
+  font-size: var(--xt-text-small, 13px);
+  line-height: var(--xt-text-small-leading, 1.45);
+  letter-spacing: var(--xt-text-small-tracking, 0);
+}
+.xt-caption {
+  font-family: var(--xt-font-body, system-ui, sans-serif);
+  font-size: var(--xt-text-caption, 12px);
+  line-height: var(--xt-text-caption-leading, 1.35);
+  letter-spacing: var(--xt-text-caption-tracking, 0.08em);
+  text-transform: uppercase;
+}
+.xt-eyebrow {
+  font-family: var(--xt-font-decorative, var(--xt-font-display, serif));
+  font-size: var(--xt-text-eyebrow, 11px);
+  line-height: var(--xt-text-eyebrow-leading, 1.2);
+  letter-spacing: var(--xt-text-eyebrow-tracking, 0.32em);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.xt-stat-number {
+  font-family: var(--xt-font-display, serif);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--xt-text-stat, clamp(22px, 4vw, 32px));
+  line-height: var(--xt-text-stat-leading, 1.05);
+  letter-spacing: var(--xt-text-stat-tracking, -0.01em);
+  font-weight: 600;
+}
+.xt-stat-number-sm {
+  font-family: var(--xt-font-display, serif);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--xt-text-stat-sm, 16px);
+  line-height: var(--xt-text-stat-sm-leading, 1.1);
+  letter-spacing: var(--xt-text-stat-sm-tracking, 0);
+  font-weight: 600;
+}
+.xt-text-muted {
+  color: var(--xt-text-muted);
+}
+.xt-text-subtle {
+  color: var(--xt-text-subtle);
+}
+.xt-text-gold {
+  color: var(--xt-text-gold);
+}
+.xt-text-jade {
+  color: var(--xt-text-jade);
+}
+
+/* ── Global focus ring (Cửu Thiên Mộng Phase 9 a11y). ───────────────── */
+/*
+ * Cảm hứng vàng nhẹ cho focus-visible. Không override component-level
+ * focus đã chỉ định màu khác. Chỉ áp cho element interactive không có
+ * focus-visible style riêng.
+ */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--xt-gold-bright, #f5e3a1);
+  outline-offset: 2px;
+  border-radius: var(--xt-focus-radius, 6px);
+}

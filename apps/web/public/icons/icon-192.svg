@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#3a2f1c"/>
+      <stop offset="100%" stop-color="#0e0a04"/>
+    </radialGradient>
+  </defs>
+  <rect width="192" height="192" rx="36" fill="url(#g)"/>
+  <circle cx="96" cy="96" r="64" fill="none" stroke="#bfa66a" stroke-width="3" opacity="0.85"/>
+  <text x="96" y="128" text-anchor="middle" font-family="Noto Serif SC, Noto Serif, serif" font-size="92" fill="#efe7d2" font-weight="bold">道</text>
+</svg>

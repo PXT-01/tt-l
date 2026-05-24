@@ -1,0 +1,823 @@
+/* ───────────────────────────────────────────────────────────────────
+ * Phase 42.0 — Visual Effects animations (presentation-only).
+ *
+ * Quy tắc:
+ *   - Animation phải nhẹ (CPU + GPU thân thiện mobile).
+ *   - Duration ≤ 1100ms cho HIGH, ≤ 700ms cho MEDIUM, ≤ 350ms cho LOW.
+ *   - Mọi animation đều có override `.reduced-motion` để fallback static.
+ *   - Không dùng filter blur/heavy keyframes lặp vô hạn.
+ * ─────────────────────────────────────────────────────────────────── */
+
+@keyframes ve-float-up {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, -32px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes ve-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ve-pulse-soft {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes ve-glow-subtle {
+  0%,
+  100% {
+    box-shadow: 0 0 4px rgba(255, 220, 130, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 12px rgba(255, 220, 130, 0.45);
+  }
+}
+
+@keyframes ve-aura-ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(255, 220, 130, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 8px 2px rgba(255, 220, 130, 0.5);
+  }
+}
+
+@keyframes ve-shimmer-light {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes ve-shake-small {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-2px, 0, 0);
+  }
+  75% {
+    transform: translate3d(2px, 0, 0);
+  }
+}
+
+@keyframes ve-boss-warning-pulse {
+  0%,
+  100% {
+    background-color: rgba(220, 38, 38, 0.18);
+  }
+  50% {
+    background-color: rgba(220, 38, 38, 0.35);
+  }
+}
+
+@keyframes ve-rare-drop-pop {
+  0% {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ve-breakthrough-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 6px rgba(253, 224, 71, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(253, 224, 71, 0.7);
+  }
+}
+
+@keyframes xt-qi-rise {
+  0% {
+    transform: translate3d(0, 16px, 0) scale(0.92);
+    opacity: 0;
+  }
+  18%,
+  78% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(18px, -86px, 0) scale(1.08);
+    opacity: 0;
+  }
+}
+
+@keyframes xt-mist-drift {
+  0%,
+  100% {
+    transform: translate3d(-2%, 0, 0);
+  }
+  50% {
+    transform: translate3d(2%, -1%, 0);
+  }
+}
+
+.xt-ambient-layer {
+  /* Cửu Thiên Mộng — qi-glow tints over deep ink. The actual scene
+   * artwork is layered via body[data-scene=*] in style.css. This layer
+   * adds particle motion + soft hue without dominating colour. */
+  background:
+    radial-gradient(circle at 14% 18%, rgba(95, 227, 198, 0.22), transparent 34%),
+    radial-gradient(circle at 86% 12%, rgba(185, 214, 232, 0.2), transparent 32%),
+    radial-gradient(circle at 50% 95%, rgba(242, 215, 137, 0.18), transparent 36%),
+    radial-gradient(circle at 50% 50%, rgba(95, 227, 198, 0.06), transparent 60%);
+}
+.xt-ambient-layer[data-tone='boss'] {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(224, 122, 58, 0.22), transparent 36%),
+    radial-gradient(circle at 18% 88%, rgba(208, 79, 79, 0.18), transparent 32%);
+}
+.xt-ambient-layer[data-tone='secret'] {
+  background:
+    radial-gradient(circle at 30% 30%, rgba(185, 214, 232, 0.22), transparent 32%),
+    radial-gradient(circle at 75% 60%, rgba(169, 159, 212, 0.18), transparent 34%);
+}
+.xt-ambient-layer[data-tone='market'],
+.xt-ambient-layer[data-tone='sect'] {
+  background:
+    radial-gradient(circle at 50% 12%, rgba(242, 215, 137, 0.2), transparent 30%),
+    radial-gradient(circle at 20% 80%, rgba(208, 79, 79, 0.14), transparent 32%);
+}
+.xt-ambient-layer[data-tone='cultivation'] {
+  background:
+    radial-gradient(circle at 50% 18%, rgba(255, 246, 224, 0.16), transparent 30%),
+    radial-gradient(circle at 18% 78%, rgba(95, 227, 198, 0.16), transparent 32%),
+    radial-gradient(circle at 82% 75%, rgba(185, 214, 232, 0.14), transparent 30%);
+}
+
+.xt-mist {
+  position: absolute;
+  width: 42rem;
+  height: 16rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(185, 214, 232, 0.2), transparent);
+  filter: blur(28px);
+  animation: xt-mist-drift 18s ease-in-out infinite;
+  opacity: 0.7;
+}
+
+.xt-mist-one {
+  left: -8rem;
+  top: 16%;
+}
+
+.xt-mist-two {
+  right: -10rem;
+  bottom: 12%;
+  animation-duration: 24s;
+  background: linear-gradient(90deg, transparent, rgba(242, 215, 137, 0.16), transparent);
+}
+
+.xt-qi-particle {
+  --qi-index: 1;
+  position: absolute;
+  left: calc((var(--qi-index) * 13%) - 9%);
+  top: calc(22% + (var(--qi-index) % 7) * 9%);
+  width: 0.34rem;
+  height: 0.34rem;
+  border-radius: 999px;
+  background: rgba(255, 246, 224, 0.95);
+  box-shadow:
+    0 0 8px rgba(255, 246, 224, 0.85),
+    0 0 22px rgba(95, 227, 198, 0.8),
+    0 0 40px rgba(95, 227, 198, 0.4);
+  animation: xt-qi-rise calc(8s + (var(--qi-index) * 0.28s)) ease-in-out infinite;
+  animation-delay: calc(var(--qi-index) * -0.6s);
+}
+.xt-ambient-layer[data-tone='boss'] .xt-qi-particle {
+  background: rgba(255, 220, 200, 0.9);
+  box-shadow:
+    0 0 6px rgba(255, 220, 200, 0.75),
+    0 0 18px rgba(208, 79, 79, 0.7),
+    0 0 32px rgba(208, 79, 79, 0.35);
+}
+.xt-ambient-layer[data-tone='secret'] .xt-qi-particle {
+  background: rgba(220, 230, 255, 0.95);
+  box-shadow:
+    0 0 6px rgba(220, 230, 255, 0.7),
+    0 0 18px rgba(185, 214, 232, 0.7),
+    0 0 32px rgba(185, 214, 232, 0.35);
+}
+.xt-ambient-layer[data-tone='market'] .xt-qi-particle,
+.xt-ambient-layer[data-tone='sect'] .xt-qi-particle {
+  background: rgba(255, 240, 200, 0.95);
+  box-shadow:
+    0 0 6px rgba(255, 240, 200, 0.7),
+    0 0 18px rgba(242, 215, 137, 0.7),
+    0 0 32px rgba(242, 215, 137, 0.35);
+}
+
+.xt-ambient-layer--static .xt-mist,
+.xt-ambient-layer--static .xt-qi-particle {
+  animation: none !important;
+}
+
+/* Utility classes */
+.ve-anim-float-up {
+  animation: ve-float-up 1100ms ease-out forwards;
+  will-change: transform, opacity;
+}
+.ve-anim-fade-in {
+  animation: ve-fade-in 300ms ease-out forwards;
+}
+.ve-anim-pulse-soft {
+  animation: ve-pulse-soft 1400ms ease-in-out infinite;
+}
+.ve-anim-glow-subtle {
+  animation: ve-glow-subtle 1800ms ease-in-out infinite;
+}
+.ve-anim-aura-ring {
+  animation: ve-aura-ring 2200ms ease-in-out infinite;
+}
+.ve-anim-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 220, 130, 0.18) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 200% 100%;
+  animation: ve-shimmer-light 2000ms linear infinite;
+}
+.ve-anim-shake-small {
+  animation: ve-shake-small 250ms ease-in-out;
+}
+.ve-anim-boss-warning-pulse {
+  animation: ve-boss-warning-pulse 1400ms ease-in-out infinite;
+}
+.ve-anim-rare-drop-pop {
+  animation: ve-rare-drop-pop 400ms ease-out forwards;
+}
+.ve-anim-breakthrough-glow {
+  animation: ve-breakthrough-glow 1500ms ease-in-out infinite;
+}
+
+/* — Cửu Thiên Mộng — Thiên Kiếp (heavenly tribulation) full-screen overlay — */
+@keyframes ve-thien-kiep-sky {
+  0% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes ve-thien-kiep-flash {
+  0%,
+  9%,
+  11%,
+  35%,
+  37%,
+  68%,
+  70%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  36%,
+  69% {
+    opacity: 1;
+  }
+}
+
+@keyframes ve-thien-kiep-bolt {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(-30%) scaleY(0.4);
+  }
+  6%,
+  10% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+  20% {
+    opacity: 0;
+  }
+}
+
+@keyframes ve-thien-kiep-seal {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.18) rotate(2deg);
+  }
+  55% {
+    transform: scale(1) rotate(0);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes ve-thien-kiep-ring {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.6);
+    box-shadow: 0 0 0 0 rgba(242, 215, 137, 0.55);
+  }
+  60% {
+    opacity: 0.55;
+    transform: scale(1.3);
+    box-shadow: 0 0 0 120px rgba(242, 215, 137, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes ve-muc-roi-curtain {
+  0% {
+    transform: translateY(-110%);
+    opacity: 0.95;
+  }
+  35% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+}
+
+@keyframes ve-muc-roi-splash {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  40% {
+    opacity: 0.85;
+    transform: scale(1.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+.ve-anim-muc-roi-curtain {
+  animation: ve-muc-roi-curtain 1400ms cubic-bezier(0.45, 0.05, 0.4, 1) forwards;
+}
+.ve-anim-muc-roi-splash {
+  animation: ve-muc-roi-splash 1100ms ease-out forwards;
+}
+
+@keyframes ve-thien-kiep-ink-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-110%);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.95;
+    transform: translateY(0);
+  }
+}
+
+.ve-anim-thien-kiep-sky {
+  animation: ve-thien-kiep-sky 2800ms ease-out forwards;
+}
+.ve-anim-thien-kiep-flash {
+  animation: ve-thien-kiep-flash 2400ms ease-out forwards;
+}
+.ve-anim-thien-kiep-bolt {
+  animation: ve-thien-kiep-bolt 2200ms ease-out forwards;
+  transform-origin: top center;
+}
+.ve-anim-thien-kiep-seal {
+  animation: ve-thien-kiep-seal 2800ms cubic-bezier(0.22, 0.85, 0.3, 1) forwards;
+}
+.ve-anim-thien-kiep-ring {
+  animation: ve-thien-kiep-ring 1700ms ease-out forwards;
+}
+.ve-anim-thien-kiep-ink-fall {
+  animation: ve-thien-kiep-ink-fall 800ms cubic-bezier(0.5, 0.05, 0.4, 1) forwards;
+}
+
+/* — Cửu Thiên Mộng — RareDropPopup cuộn lụa (silk scroll) cho mythic/legendary — */
+@keyframes ve-silk-roller-top {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, -8%, 0);
+    opacity: 0.95;
+  }
+}
+
+@keyframes ve-silk-roller-bottom {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 8%, 0);
+    opacity: 0.95;
+  }
+}
+
+@keyframes ve-silk-unfurl {
+  0% {
+    clip-path: inset(46% 0 46% 0);
+    opacity: 0.6;
+  }
+  35% {
+    clip-path: inset(22% 0 22% 0);
+    opacity: 0.95;
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+@keyframes ve-silk-shimmer {
+  0% {
+    background-position: -120% 0;
+  }
+  100% {
+    background-position: 220% 0;
+  }
+}
+
+.ve-anim-silk-roller-top {
+  animation: ve-silk-roller-top 720ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  transform-origin: top center;
+}
+.ve-anim-silk-roller-bottom {
+  animation: ve-silk-roller-bottom 720ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  transform-origin: bottom center;
+}
+.ve-anim-silk-unfurl {
+  animation: ve-silk-unfurl 820ms cubic-bezier(0.32, 0.72, 0.24, 1) forwards;
+  will-change: clip-path, opacity;
+}
+.ve-anim-silk-shimmer {
+  background: linear-gradient(
+    100deg,
+    rgba(255, 244, 214, 0) 0%,
+    rgba(255, 244, 214, 0.32) 45%,
+    rgba(255, 244, 214, 0.55) 50%,
+    rgba(255, 244, 214, 0.32) 55%,
+    rgba(255, 244, 214, 0) 100%
+  );
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: ve-silk-shimmer 2600ms linear infinite;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+/* — Cửu Thiên Mộng — Floating combat text element-tinted shadows + typeface — */
+.ve-fct-display {
+  font-family: var(--xt-font-display, 'Noto Serif SC', 'LXGW WenKai TC', 'Songti SC', serif);
+  font-feature-settings: 'palt' 1;
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 1px 2px rgba(7, 9, 14, 0.85),
+    0 0 8px rgba(11, 16, 24, 0.5);
+}
+.ve-fct-shadow-fire {
+  text-shadow:
+    0 1px 2px rgba(7, 9, 14, 0.85),
+    0 0 6px rgba(253, 164, 86, 0.7),
+    0 0 14px rgba(253, 164, 86, 0.35);
+}
+.ve-fct-shadow-water {
+  text-shadow:
+    0 1px 2px rgba(7, 9, 14, 0.85),
+    0 0 6px rgba(96, 165, 250, 0.7),
+    0 0 14px rgba(96, 165, 250, 0.35);
+}
+.ve-fct-shadow-wood {
+  text-shadow:
+    0 1px 2px rgba(7, 9, 14, 0.85),
+    0 0 6px rgba(134, 239, 172, 0.7),
+    0 0 14px rgba(134, 239, 172, 0.35);
+}
+.ve-fct-shadow-metal {
+  text-shadow:
+    0 1px 2px rgba(7, 9, 14, 0.85),
+    0 0 6px rgba(253, 224, 71, 0.7),
+    0 0 14px rgba(253, 224, 71, 0.35);
+}
+.ve-fct-shadow-earth {
+  text-shadow:
+    0 1px 2px rgba(7, 9, 14, 0.85),
+    0 0 6px rgba(202, 138, 4, 0.7),
+    0 0 14px rgba(202, 138, 4, 0.35);
+}
+.ve-fct-shadow-lightning {
+  text-shadow:
+    0 1px 2px rgba(7, 9, 14, 0.85),
+    0 0 6px rgba(250, 204, 21, 0.7),
+    0 0 14px rgba(250, 204, 21, 0.35);
+}
+.ve-fct-shadow-wind {
+  text-shadow:
+    0 1px 2px rgba(7, 9, 14, 0.85),
+    0 0 6px rgba(167, 243, 208, 0.7),
+    0 0 14px rgba(167, 243, 208, 0.35);
+}
+.ve-fct-shadow-dark {
+  text-shadow:
+    0 1px 2px rgba(7, 9, 14, 0.85),
+    0 0 6px rgba(192, 132, 252, 0.7),
+    0 0 14px rgba(192, 132, 252, 0.35);
+}
+.ve-fct-shadow-light {
+  text-shadow:
+    0 1px 2px rgba(7, 9, 14, 0.85),
+    0 0 6px rgba(254, 252, 232, 0.75),
+    0 0 14px rgba(254, 252, 232, 0.4);
+}
+.ve-fct-shadow-chaos {
+  text-shadow:
+    0 1px 2px rgba(7, 9, 14, 0.85),
+    0 0 6px rgba(244, 114, 182, 0.7),
+    0 0 14px rgba(244, 114, 182, 0.35);
+}
+.ve-fct-shadow-void {
+  text-shadow:
+    0 1px 2px rgba(7, 9, 14, 0.85),
+    0 0 6px rgba(216, 180, 254, 0.7),
+    0 0 14px rgba(216, 180, 254, 0.35);
+}
+
+/* Reduced-motion override — stops all infinite/transform animations. */
+.reduced-motion .ve-anim-float-up,
+.reduced-motion .ve-anim-pulse-soft,
+.reduced-motion .ve-anim-glow-subtle,
+.reduced-motion .ve-anim-aura-ring,
+.reduced-motion .ve-anim-shimmer,
+.reduced-motion .ve-anim-shake-small,
+.reduced-motion .ve-anim-boss-warning-pulse,
+.reduced-motion .ve-anim-rare-drop-pop,
+.reduced-motion .ve-anim-breakthrough-glow,
+.reduced-motion .ve-anim-thien-kiep-sky,
+.reduced-motion .ve-anim-thien-kiep-flash,
+.reduced-motion .ve-anim-thien-kiep-bolt,
+.reduced-motion .ve-anim-thien-kiep-seal,
+.reduced-motion .ve-anim-thien-kiep-ring,
+.reduced-motion .ve-anim-thien-kiep-ink-fall,
+.reduced-motion .ve-anim-muc-roi-curtain,
+.reduced-motion .ve-anim-muc-roi-splash,
+.reduced-motion .ve-anim-silk-roller-top,
+.reduced-motion .ve-anim-silk-roller-bottom,
+.reduced-motion .ve-anim-silk-unfurl,
+.reduced-motion .ve-anim-silk-shimmer,
+.reduced-motion .ve-anim-fade-in {
+  animation: none !important;
+  transform: none !important;
+  background-position: 0 0 !important;
+  clip-path: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ve-anim-float-up,
+  .ve-anim-pulse-soft,
+  .ve-anim-glow-subtle,
+  .ve-anim-aura-ring,
+  .ve-anim-shimmer,
+  .ve-anim-shake-small,
+  .ve-anim-boss-warning-pulse,
+  .ve-anim-rare-drop-pop,
+  .ve-anim-breakthrough-glow,
+  .ve-anim-thien-kiep-sky,
+  .ve-anim-thien-kiep-flash,
+  .ve-anim-thien-kiep-bolt,
+  .ve-anim-thien-kiep-seal,
+  .ve-anim-thien-kiep-ring,
+  .ve-anim-thien-kiep-ink-fall,
+  .ve-anim-muc-roi-curtain,
+  .ve-anim-muc-roi-splash,
+  .ve-anim-silk-roller-top,
+  .ve-anim-silk-roller-bottom,
+  .ve-anim-silk-unfurl,
+  .ve-anim-silk-shimmer,
+  .ve-anim-fade-in {
+    animation: none !important;
+    transform: none !important;
+    background-position: 0 0 !important;
+    clip-path: none !important;
+  }
+
+  .xt-mist,
+  .xt-qi-particle {
+    animation: none !important;
+  }
+}
+
+/* Item aura — tier/rarity intensity classes (static layer; combined with
+ * ve-anim-* via component logic). */
+.ve-aura-none {
+  /* nothing */
+}
+.ve-aura-low {
+  outline: 1px solid rgba(191, 166, 106, 0.35);
+}
+.ve-aura-medium {
+  outline: 1px solid rgba(191, 166, 106, 0.55);
+  box-shadow: 0 0 6px rgba(191, 166, 106, 0.25);
+}
+.ve-aura-high {
+  outline: 1px solid rgba(253, 224, 71, 0.65);
+  box-shadow: 0 0 10px rgba(253, 224, 71, 0.35);
+}
+.ve-aura-legendary {
+  outline: 1px solid rgba(248, 113, 113, 0.7);
+  box-shadow: 0 0 14px rgba(248, 113, 113, 0.45);
+}
+.ve-aura-immortal {
+  outline: 1px solid rgba(192, 132, 252, 0.75);
+  box-shadow: 0 0 18px rgba(192, 132, 252, 0.55);
+}
+
+/* Element tints (used together with ve-aura-*). */
+.ve-element-fire {
+  color: rgb(253, 164, 86);
+}
+.ve-element-water {
+  color: rgb(96, 165, 250);
+}
+.ve-element-wood {
+  color: rgb(134, 239, 172);
+}
+.ve-element-metal {
+  color: rgb(253, 224, 71);
+}
+.ve-element-earth {
+  color: rgb(202, 138, 4);
+}
+.ve-element-lightning {
+  color: rgb(250, 204, 21);
+}
+.ve-element-wind {
+  color: rgb(167, 243, 208);
+}
+.ve-element-dark {
+  color: rgb(192, 132, 252);
+}
+.ve-element-light {
+  color: rgb(254, 252, 232);
+}
+.ve-element-chaos {
+  color: rgb(244, 114, 182);
+}
+.ve-element-void {
+  color: rgb(216, 180, 254);
+}
+
+/* ============================================================
+ * Phase 42.5 — Enhanced card & section visual effects.
+ *
+ * Glow borders, entrance animations, hover interactions.
+ * Makes the UI feel alive and immersive — matching xianxia theme.
+ * ============================================================ */
+
+@keyframes ve-section-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ve-card-glow-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px rgba(242, 215, 137, 0.15),
+      0 0 8px rgba(95, 227, 198, 0.08);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(242, 215, 137, 0.3),
+      0 0 16px rgba(95, 227, 198, 0.18),
+      0 0 32px rgba(95, 227, 198, 0.06);
+  }
+}
+
+@keyframes ve-border-shimmer {
+  0% {
+    border-color: rgba(242, 215, 137, 0.2);
+  }
+  50% {
+    border-color: rgba(95, 227, 198, 0.4);
+  }
+  100% {
+    border-color: rgba(242, 215, 137, 0.2);
+  }
+}
+
+.ve-section-enter {
+  animation: ve-section-enter 500ms ease-out both;
+}
+
+.ve-section-enter-delay-1 { animation-delay: 80ms; }
+.ve-section-enter-delay-2 { animation-delay: 160ms; }
+.ve-section-enter-delay-3 { animation-delay: 240ms; }
+.ve-section-enter-delay-4 { animation-delay: 320ms; }
+.ve-section-enter-delay-5 { animation-delay: 400ms; }
+
+.ve-card-interactive {
+  transition: transform 220ms ease, box-shadow 300ms ease, border-color 300ms ease;
+}
+
+.ve-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px rgba(242, 215, 137, 0.35),
+    0 4px 20px rgba(0, 0, 0, 0.35),
+    0 0 24px rgba(95, 227, 198, 0.12);
+  border-color: rgba(95, 227, 198, 0.4);
+}
+
+.ve-card-glow {
+  animation: ve-card-glow-pulse 4s ease-in-out infinite;
+}
+
+.ve-border-shimmer {
+  animation: ve-border-shimmer 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ve-section-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .ve-card-interactive:hover {
+    transform: none;
+  }
+  .ve-card-glow,
+  .ve-border-shimmer {
+    animation: none !important;
+  }
+}
